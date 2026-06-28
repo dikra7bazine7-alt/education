@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Journal Magique des Émotions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #fdf2f8; /* Soft pink background */
+            background-image: radial-gradient(#fbcfe8 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: #4a4a4a;
+        }
+
+        h1, h2, h3, .title-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Cute Card Style */
+        .cute-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(251, 207, 232, 0.5);
+            border: 3px solid #fce7f3;
+            overflow: hidden;
+        }
+
+        /* Bubbly Buttons */
+        .btn-bubbly {
+            transition: all 0.2s ease;
+            border-radius: 9999px;
+            font-weight: bold;
+            box-shadow: 0 4px 0px rgba(0,0,0,0.1);
+        }
+        .btn-bubbly:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0px rgba(0,0,0,0.1);
+        }
+
+        /* Active Tab Styling */
+        .tab-btn {
+            opacity: 0.7;
+            transform: scale(0.95);
+        }
+        .tab-btn.active {
+            opacity: 1;
+            transform: scale(1.05);
+            background-color: white;
+            border: 3px solid #f472b6;
+            color: #db2777;
+            box-shadow: 0 4px 15px rgba(244, 114, 182, 0.3);
+        }
+
+        /* Drawing Canvas */
+        .canvas-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 0 auto;
+            background-color: #fff;
+            border: 4px dashed #cbd5e1;
+            border-radius: 50%;
+            cursor: crosshair;
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(1); background-color: #93c5fd; }
+            50% { transform: scale(1.6); background-color: #86efac; }
+            100% { transform: scale(1); background-color: #93c5fd; }
+        }
+        .breathe-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 40px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .breathe-circle.animating {
+            animation: breathe 8s infinite ease-in-out;
+        }
+
+        /* Pop Animation for Game */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .pop-anim { animation: pop 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-pink-500 mb-2 drop-shadow-md">✨ Mon Journal Magique ✨</h1>
+            <p class="text-xl text-pink-400 font-bold bg-white inline-block px-4 py-1 rounded-full shadow-sm">
+                Aujourd'hui, je me sens...
+            </p>
+        </header>
+
+        <nav class="flex flex-wrap justify-center gap-3 mb-8">
+            <button onclick="switchTab('dessin')" id="tab-dessin" class="tab-btn active btn-bubbly px-6 py-3 bg-pink-100 text-pink-600 border-2 border-transparent text-lg">🎨 Dessin</button>
+            <button onclick="switchTab('meteo')" id="tab-meteo" class="tab-btn btn-bubbly px-6 py-3 bg-blue-100 text-blue-600 border-2 border-transparent text-lg">🌤️ Météo</button>
+            <button onclick="switchTab('jeux')" id="tab-jeux" class="tab-btn btn-bubbly px-6 py-3 bg-yellow-100 text-yellow-600 border-2 border-transparent text-lg">🎮 Jeux</button>
+            <button onclick="switchTab('zen')" id="tab-zen" class="tab-btn btn-bubbly px-6 py-3 bg-green-100 text-green-600 border-2 border-transparent text-lg">🧘‍♀️ Zen</button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="cute-card p-6 md:p-10 min-h-[500px]">
+
+            <section id="sec-dessin" class="tab-content block">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl text-pink-500 mb-2">L'Atelier des Émotions</h2>
+                    <p class="text-gray-500">Dessine un visage pour montrer l'émotion !</p>
+                </div>
+                
+                <div class="flex flex-col md:flex-row gap-8 items-center justify-center">
+                    <!-- Tools & Prompts -->
+                    <div class="w-full md:w-1/3 space-y-4">
+                        <div class="bg-gray-50 p-4 rounded-xl border-2 border-gray-100">
+                            <h3 class="font-bold text-gray-700 mb-3">1. Choisis une émotion :</h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="setDrawPrompt('La Joie 😊')" class="btn-bubbly bg-yellow-100 text-yellow-700 p-2 text-sm">Joie</button>
+                                <button onclick="setDrawPrompt('La Tristesse 😢')" class="btn-bubbly bg-blue-100 text-blue-700 p-2 text-sm">Triste</button>
+                                <button onclick="setDrawPrompt('La Colère 😠')" class="btn-bubbly bg-red-100 text-red-700 p-2 text-sm">Colère</button>
+                                <button onclick="setDrawPrompt('La Peur 😨')" class="btn-bubbly bg-purple-100 text-purple-700 p-2 text-sm">Peur</button>
+                            </div>
+                        </div>
+                        <div class="bg-pink-50 p-4 rounded-xl border-2 border-pink-100 text-center">
+                            <span class="text-sm text-gray-500">Je dessine :</span>
+                            <div id="draw-prompt" class="text-xl font-bold text-pink-600 mt-1">Mon Visage</div>
+                        </div>
+                        <button onclick="clearCanvas()" class="btn-bubbly w-full bg-gray-200 text-gray-700 py-2">🗑️ Effacer</button>
+                    </div>
+
+                    <!-- Canvas -->
+                    <div class="w-full md:w-auto flex flex-col items-center">
+                        <div class="canvas-container">
+                            <canvas id="emotionCanvas" width="250" height="250" class="rounded-full"></canvas>
+                        </div>
+                        <!-- Colors -->
+                        <div class="flex gap-2 mt-4">
+                            <button onclick="setColor('#000000')" class="w-8 h-8 rounded-full bg-black ring-2 ring-offset-2 ring-gray-300"></button>
+                            <button onclick="setColor('#ef4444')" class="w-8 h-8 rounded-full bg-red-500"></button>
+                            <button onclick="setColor('#3b82f6')" class="w-8 h-8 rounded-full bg-blue-500"></button>
+                            <button onclick="setColor('#eab308')" class="w-8 h-8 rounded-full bg-yellow-500"></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-meteo" class="tab-content hidden">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl text-blue-500 mb-2">Ma Météo du Cœur</h2>
+                    <p class="text-gray-500">Clique sur les nuages et les soleils pour remplir ton bocal !</p>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <!-- Buttons -->
+                    <div class="w-full md:w-1/2 flex flex-col gap-3">
+                        <button onclick="addEmotion('joie')" class="btn-bubbly flex justify-between items-center p-3 bg-yellow-100 text-yellow-700 border-2 border-yellow-200">
+                            <span class="text-xl">☀️ Je suis heureuse</span>
+                            <span id="score-joie" class="font-bold bg-white px-3 py-1 rounded-full">0</span>
+                        </button>
+                        <button onclick="addEmotion('triste')" class="btn-bubbly flex justify-between items-center p-3 bg-blue-100 text-blue-700 border-2 border-blue-200">
+                            <span class="text-xl">🌧️ Je suis triste</span>
+                            <span id="score-triste" class="font-bold bg-white px-3 py-1 rounded-full">0</span>
+                        </button>
+                        <button onclick="addEmotion('colere')" class="btn-bubbly flex justify-between items-center p-3 bg-red-100 text-red-700 border-2 border-red-200">
+                            <span class="text-xl">⛈️ Je suis en colère</span>
+                            <span id="score-colere" class="font-bold bg-white px-3 py-1 rounded-full">0</span>
+                        </button>
+                        <button onclick="addEmotion('calme')" class="btn-bubbly flex justify-between items-center p-3 bg-green-100 text-green-700 border-2 border-green-200">
+                            <span class="text-xl">🍃 Je suis calme</span>
+                            <span id="score-calme" class="font-bold bg-white px-3 py-1 rounded-full">0</span>
+                        </button>
+                    </div>
+                    <!-- Chart -->
+                    <div class="w-full md:w-1/2 h-[300px] relative">
+                        <canvas id="moodChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-jeux" class="tab-content hidden">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl text-yellow-500 mb-2">L'Espace des Jeux</h2>
+                    <p class="text-gray-500">Apprenons en nous amusant !</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Game 1: Matching Game -->
+                    <div class="bg-indigo-50 p-5 rounded-2xl border-2 border-indigo-100 text-center">
+                        <h3 class="text-xl font-bold text-indigo-600 mb-2">🧩 Trouve l'Émotion</h3>
+                        <p class="text-sm text-gray-600 mb-4">Quelle image correspond à ce mot ?</p>
+                        
+                        <div id="quiz-word" class="text-3xl font-bold text-indigo-800 mb-6 bg-white py-2 rounded-xl border-2 border-indigo-200">
+                            LA JOIE
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3" id="quiz-options">
+                            <!-- Options generated by JS -->
+                        </div>
+                        
+                        <div id="quiz-feedback" class="mt-4 font-bold text-lg h-8"></div>
+                    </div>
+
+                    <!-- Game 2: Mime Game -->
+                    <div class="bg-orange-50 p-5 rounded-2xl border-2 border-orange-100 text-center flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-orange-600 mb-2">🎭 Le Défi Mime</h3>
+                            <p class="text-sm text-gray-600 mb-4">Mime l'action devant tes amies !</p>
+                            
+                            <div id="mime-card" class="bg-white p-4 rounded-xl border-2 border-dashed border-orange-300 text-lg font-bold text-gray-700 min-h-[100px] flex items-center justify-center">
+                                Appuie sur le bouton pour commencer !
+                            </div>
+                        </div>
+                        
+                        <button onclick="generateMime()" class="btn-bubbly mt-6 bg-orange-400 text-white py-3 w-full text-lg shadow-lg hover:bg-orange-500">
+                            🎲 Tirer une carte
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-zen" class="tab-content hidden">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl text-green-500 mb-2">Le Coin Zen 🧘‍♀️</h2>
+                    <p class="text-gray-500">Mes secrets pour retrouver le calme.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <!-- Breathing Exercise -->
+                    <div class="bg-blue-50 p-6 rounded-2xl border-2 border-blue-100 text-center">
+                        <h3 class="font-bold text-blue-600 text-xl mb-2">La Bulle Magique</h3>
+                        <p class="text-sm text-gray-600 mb-4">Quand la bulle grandit, j'inspire. Quand elle rétrécit, je souffle.</p>
+                        
+                        <div id="breathe-circle" class="breathe-circle bg-blue-400">Prête ?</div>
+                        
+                        <button onclick="toggleBreathing()" id="btn-breathe" class="btn-bubbly mt-4 bg-blue-500 text-white px-6 py-2 rounded-full">
+                            ▶️ Commencer
+                        </button>
+                    </div>
+
+                    <!-- Advice Cards -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border-2 border-gray-100">
+                            <div class="text-4xl">🖍️</div>
+                            <div>
+                                <h4 class="font-bold text-pink-500">Je dessine</h4>
+                                <p class="text-sm text-gray-600">Je prends mes crayons et je dessine ce qui est dans ma tête.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border-2 border-gray-100">
+                            <div class="text-4xl">🗣️</div>
+                            <div>
+                                <h4 class="font-bold text-yellow-500">Je parle</h4>
+                                <p class="text-sm text-gray-600">Je dis : <span class="italic font-bold">"Je suis triste"</span> à mon amie ou ma maîtresse.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border-2 border-gray-100">
+                            <div class="text-4xl">💧</div>
+                            <div>
+                                <h4 class="font-bold text-blue-500">Je bois de l'eau</h4>
+                                <p class="text-sm text-gray-600">Un grand verre d'eau aide le corps à se reposer.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Tab Navigation Logic ---
+        function switchTab(tabId) {
+            // Hide all
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            // Show selected
+            document.getElementById('sec-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            if(tabId === 'meteo') {
+                updateChart();
+            } else if(tabId === 'jeux') {
+                initQuiz();
+            }
+        }
+
+        // --- 2. Canvas Drawing Logic ---
+        const canvas = document.getElementById('emotionCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let brushColor = '#000000';
+
+        // Initial setup for touch and mouse
+        function startPosition(e) {
+            isDrawing = true;
+            draw(e);
+        }
+
+        function endPosition() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            
+            const rect = canvas.getBoundingClientRect();
+            let x = e.clientX - rect.left;
+            let y = e.clientY - rect.top;
+
+            if (e.touches && e.touches.length > 0) {
+                x = e.touches[0].clientX - rect.left;
+                y = e.touches[0].clientY - rect.top;
+            }
+
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = brushColor;
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        // Event Listeners
+        canvas.addEventListener('mousedown', startPosition);
+        canvas.addEventListener('mouseup', endPosition);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('touchstart', startPosition, {passive: false});
+        canvas.addEventListener('touchend', endPosition);
+        canvas.addEventListener('touchmove', draw, {passive: false});
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function setColor(color) {
+            brushColor = color;
+        }
+
+        function setDrawPrompt(text) {
+            document.getElementById('draw-prompt').innerText = text;
+            document.getElementById('draw-prompt').classList.add('pop-anim');
+            setTimeout(() => document.getElementById('draw-prompt').classList.remove('pop-anim'), 300);
+            clearCanvas();
+        }
+
+        // --- 3. Mood Chart Logic (Chart.js) ---
+        let moodScores = { joie: 0, triste: 0, colere: 0, calme: 0 };
+        let myChart = null;
+
+        function addEmotion(type) {
+            moodScores[type]++;
+            document.getElementById('score-' + type).innerText = moodScores[type];
+            updateChart();
+        }
+
+        function updateChart() {
+            const ctxChart = document.getElementById('moodChart').getContext('2d');
+            
+            if (myChart) {
+                myChart.data.datasets[0].data = [moodScores.joie, moodScores.triste, moodScores.colere, moodScores.calme];
+                myChart.update();
+                return;
+            }
+
+            myChart = new Chart(ctxChart, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Joie', 'Triste', 'Colère', 'Calme'],
+                    datasets: [{
+                        data: [moodScores.joie, moodScores.triste, moodScores.colere, moodScores.calme],
+                        backgroundColor: ['#fde047', '#93c5fd', '#fca5a5', '#86efac'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { font: { family: 'Nunito', size: 14 } } }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        // --- 4. Games Logic ---
+
+        // Game 1: Matching (Quiz)
+        const quizData = [
+            { word: "LA JOIE", correct: "😊", wrong: ["😠", "😢", "😨"] },
+            { word: "LA TRISTESSE", correct: "😢", wrong: ["😊", "😠", "😴"] },
+            { word: "LA COLÈRE", correct: "😠", wrong: ["😊", "😢", "😨"] },
+            { word: "LA PEUR", correct: "😨", wrong: ["😊", "😠", "😴"] },
+            { word: "LE CALME", correct: "🍃", wrong: ["😠", "😨", "😢"] }
+        ];
+        
+        let currentQuiz = null;
+
+        function initQuiz() {
+            // Pick a random question
+            currentQuiz = quizData[Math.floor(Math.random() * quizData.length)];
+            document.getElementById('quiz-word').innerText = currentQuiz.word;
+            
+            // Prepare options (1 correct, 3 wrong)
+            let options = [currentQuiz.correct, ...currentQuiz.wrong].sort(() => Math.random() - 0.5);
+            
+            const container = document.getElementById('quiz-options');
+            container.innerHTML = '';
+            
+            options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = "btn-bubbly text-4xl bg-white border-2 border-indigo-100 p-2 hover:bg-indigo-50";
+                btn.innerText = opt;
+                btn.onclick = () => checkQuizAnswer(opt);
+                container.appendChild(btn);
+            });
+            
+            document.getElementById('quiz-feedback').innerText = '';
+        }
+
+        function checkQuizAnswer(selected) {
+            const feedback = document.getElementById('quiz-feedback');
+            if (selected === currentQuiz.correct) {
+                feedback.innerText = "🎉 Bravo ! C'est ça !";
+                feedback.className = "mt-4 font-bold text-lg h-8 text-green-500 pop-anim";
+                setTimeout(initQuiz, 1500); // Load next question
+            } else {
+                feedback.innerText = "❌ Oups, essaie encore !";
+                feedback.className = "mt-4 font-bold text-lg h-8 text-red-500";
+            }
+        }
+
+        // Game 2: Mime
+        const mimes = [
+            "Mime un gros lion en colère 🦁",
+            "Mime que tu as reçu un beau cadeau 🎁",
+            "Mime que tu manges un citron très acide 🍋",
+            "Mime que tu as très peur d'une souris 🐭",
+            "Mime que tu pleures car ton ballon est cassé 🎈",
+            "Ferme les yeux et mime quelqu'un de très calme 🧘"
+        ];
+
+        function generateMime() {
+            const card = document.getElementById('mime-card');
+            card.innerText = mimes[Math.floor(Math.random() * mimes.length)];
+            card.classList.add('pop-anim');
+            card.classList.add('bg-orange-100');
+            setTimeout(() => {
+                card.classList.remove('pop-anim');
+                card.classList.remove('bg-orange-100');
+            }, 300);
+        }
+
+        // --- 5. Zen / Breathing Logic ---
+        let isBreathing = false;
+        
+        function toggleBreathing() {
+            const circle = document.getElementById('breathe-circle');
+            const btn = document.getElementById('btn-breathe');
+            
+            isBreathing = !isBreathing;
+            
+            if (isBreathing) {
+                circle.classList.add('animating');
+                circle.innerText = "Inspire...";
+                btn.innerHTML = "⏹️ Arrêter";
+                btn.classList.replace('bg-blue-500', 'bg-red-400');
+                
+                // Change text dynamically based on animation timing
+                circle.interval = setInterval(() => {
+                    circle.innerText = circle.innerText === "Inspire..." ? "Souffle..." : "Inspire...";
+                }, 4000); // Animation is 8s, so halfway is 4s
+
+            } else {
+                circle.classList.remove('animating');
+                circle.innerText = "Prête ?";
+                btn.innerHTML = "▶️ Commencer";
+                btn.classList.replace('bg-red-400', 'bg-blue-500');
+                clearInterval(circle.interval);
+            }
+        }
+    </script>
+</body>
+</html>
